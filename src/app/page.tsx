@@ -50,22 +50,22 @@ function Navbar() {
 // ─── Hero Section ──────────────────────────────────────────────────────
 function Hero() {
   return (
-    <section className="flex flex-col md:flex-row items-center justify-between px-8 md:px-20 py-24 gap-12">
+    <section className="flex flex-col md:flex-row items-center justify-between px-6 md:px-20 py-20 md:py-24 gap-12 overflow-hidden">
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8 }}
-        className="flex-1"
+        className="flex-1 text-center md:text-left"
       >
-        <h2 className="text-5xl font-bold leading-tight mb-6">
+        <h2 className="text-4xl md:text-5xl font-bold leading-tight mb-6">
           <span className="text-gray-300">CREATIVE</span> <br />
           <span className="text-cyan-400">FULLSTACK DEVELOPER</span>
         </h2>
-        <p className="text-gray-400 mb-8 max-w-lg">
+        <p className="text-gray-400 mb-8 max-w-lg mx-auto md:mx-0">
           I’m Deng, a passionate fullstack developer building modern web
           experiences that merge creativity, performance, and functionality.
         </p>
-        <div className="flex gap-4">
+        <div className="flex justify-center md:justify-start gap-4">
           <Button className="bg-cyan-500 hover:bg-cyan-600 text-white">
             Hire Me
           </Button>
@@ -74,7 +74,7 @@ function Hero() {
               variant="outline"
               className="border-cyan-500 text-cyan-400 hover:bg-cyan-500 hover:text-white"
             >
-              contact
+              Contact
             </Button>
           </a>
         </div>
@@ -86,7 +86,7 @@ function Hero() {
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 0.3 }}
-        className="flex-1 max-w-md  rounded-2xl"
+        className="w-full max-w-[280px] sm:max-w-sm md:max-w-md lg:max-w-lg rounded-2xl mx-auto object-contain"
       />
     </section>
   );
@@ -97,15 +97,15 @@ function About() {
   return (
     <section
       id="about"
-      className="px-8 md:px-20 py-24 bg-[#111a2e] flex flex-col md:flex-row items-center gap-12"
+      className="px-6 md:px-20 py-20 md:py-24 bg-[#111a2e] flex flex-col md:flex-row items-center gap-12 overflow-hidden"
     >
       <motion.div
         initial={{ opacity: 0, x: -50 }}
         whileInView={{ opacity: 1, x: 0 }}
         viewport={{ once: true }}
-        className="flex-1"
+        className="flex-1 text-center md:text-left"
       >
-        <h3 className="text-4xl font-bold mb-4">
+        <h3 className="text-3xl md:text-4xl font-bold mb-4">
           About <span className="text-cyan-400">Me</span>
         </h3>
         <p className="text-gray-400 leading-relaxed">
@@ -127,7 +127,7 @@ function About() {
         initial={{ opacity: 0, x: 50 }}
         whileInView={{ opacity: 1, x: 0 }}
         viewport={{ once: true }}
-        className="flex-1 max-w-md"
+        className="w-full max-w-[260px] sm:max-w-sm md:max-w-md lg:max-w-lg rounded-2xl mx-auto object-contain"
       />
     </section>
   );
@@ -218,6 +218,34 @@ function Projects() {
 // ─── Contact Section ───────────────────────────────────────────────────
 function Contact() {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState("");
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setStatus("");
+
+    try {
+      const res = await fetch("/api/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+
+      if (res.ok) {
+        setStatus("✅ Message sent successfully!");
+        setForm({ name: "", email: "", message: "" });
+      } else {
+        setStatus("❌ Failed to send message. Try again.");
+      }
+    } catch (err) {
+      console.error(err);
+      setStatus("⚠️ Error sending message.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <section id="contact" className="px-8 md:px-20 py-24 bg-[#111a2e]">
@@ -229,27 +257,41 @@ function Contact() {
         collaborations, or long-term projects.
       </p>
 
-      <form className="max-w-2xl space-y-4">
-        <div className="flex gap-4">
+      <form className="max-w-2xl space-y-4" onSubmit={handleSubmit}>
+        <div className="flex flex-col md:flex-row gap-4">
           <Input
             placeholder="Your Name"
+            value={form.name}
             className="bg-[#0e1525] border-gray-700"
             onChange={(e) => setForm({ ...form, name: e.target.value })}
           />
           <Input
             placeholder="Your Email"
+            value={form.email}
             className="bg-[#0e1525] border-gray-700"
             onChange={(e) => setForm({ ...form, email: e.target.value })}
           />
         </div>
         <Textarea
           placeholder="Your Message"
+          value={form.message}
           className="bg-[#0e1525] border-gray-700 h-32"
           onChange={(e) => setForm({ ...form, message: e.target.value })}
         />
-        <Button className="bg-cyan-500 hover:bg-cyan-600 text-white">
-          <Send className="w-4 h-4 mr-2" /> Send Message
+        <Button
+          disabled={loading}
+          className="bg-cyan-500 hover:bg-cyan-600 text-white"
+          type="submit"
+        >
+          {loading ? (
+            "Sending..."
+          ) : (
+            <>
+              <Send className="w-4 h-4 mr-2" /> Send Message
+            </>
+          )}
         </Button>
+        {status && <p className="text-gray-300 mt-2">{status}</p>}
       </form>
     </section>
   );
